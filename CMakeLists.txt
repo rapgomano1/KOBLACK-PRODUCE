@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.22)
+project(KOBLACK_PRODUCE VERSION 0.1.0 LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+if(JUCE_PATH)
+  add_subdirectory(${JUCE_PATH} JUCE)
+else()
+  include(FetchContent)
+  FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.4)
+  FetchContent_MakeAvailable(JUCE)
+endif()
+juce_add_plugin(Koblack PRODUCT_NAME "KOBLACK PRODUCE" COMPANY_NAME "Koblack"
+  PLUGIN_MANUFACTURER_CODE Kblk PLUGIN_CODE Kbpr FORMATS VST3 Standalone
+  IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE VST3_CATEGORIES Instrument Sampler)
+target_sources(Koblack PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp)
+target_compile_definitions(Koblack PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
+target_link_libraries(Koblack PRIVATE juce::juce_audio_utils juce::juce_dsp
+  PUBLIC juce::juce_recommended_config_flags)
+juce_add_console_app(KoblackTests)
+target_sources(KoblackTests PRIVATE Tests/Tests.cpp)
+target_link_libraries(KoblackTests PRIVATE Koblack juce::juce_audio_utils juce::juce_dsp)
+target_include_directories(KoblackTests PRIVATE Source $<TARGET_PROPERTY:Koblack,INCLUDE_DIRECTORIES>)
+target_compile_definitions(KoblackTests PRIVATE $<TARGET_PROPERTY:Koblack,COMPILE_DEFINITIONS>)
