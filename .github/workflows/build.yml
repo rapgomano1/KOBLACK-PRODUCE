@@ -1,0 +1,16 @@
+name: Compilar VST3
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -B build
+      - run: cmake --build build --config Release --parallel
+      - run: ./build/KoblackTests_artefacts/Release/KoblackTests.exe
+      - uses: actions/upload-artifact@v6
+        with:
+          name: KOBLACK-PRODUCE-Windows
+          path: build/Koblack_artefacts/Release/VST3/
